@@ -3,6 +3,7 @@ services:
     name: turtle-soup
     runtime: node
     plan: free
+    autoDeploy: true
     buildCommand: ""
     startCommand: node server.mjs
     envVars:
