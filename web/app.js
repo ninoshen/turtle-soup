@@ -55,6 +55,36 @@ const STRINGS = {
 const t = () => STRINGS[lang];
 const $ = (id) => document.getElementById(id);
 
+// Scene illustrations depict only the surface story, never the hidden truth.
+const SCENE_ALT = {
+  zh: {
+    elevator: "雨夜里，女人站在电梯与楼梯之间",
+    bar: "深夜酒吧里，男人面前放着一杯水",
+    monopoly: "棋盘上，一辆小车棋子停在小酒店前",
+    alarm: "凌晨的卧室里，床头闹钟亮着微光",
+    letters: "桌上堆着一封封空白的信封",
+    milk: "清晨的院子里，老太太往小碗里倒牛奶",
+    library: "旧图书馆里，女孩抱着一本书",
+    bus: "夜里的公交车上，男人望向车头",
+    credits: "空荡的影院里，银幕上滚着片尾字幕",
+    umbrellas: "晴天街道上，女人带着两把一模一样的伞",
+  },
+  en: {
+    elevator: "On a rainy night, a woman stands between an elevator and a staircase",
+    bar: "In a late-night bar, a glass of water sits before a man",
+    monopoly: "On a board game, a small car token stops before a miniature hotel",
+    alarm: "In a dark bedroom, an alarm clock glows by the bed",
+    letters: "A stack of blank envelopes on a desk",
+    milk: "In a quiet yard at dawn, an old woman pours milk into a small bowl",
+    library: "In an old library, a girl holds a book",
+    bus: "On a night bus, a man looks toward the front",
+    credits: "In an empty cinema, end credits roll on the screen",
+    umbrellas: "On a sunny street, a woman carries two identical umbrellas",
+  },
+};
+const sceneSrc = (p) => `/images/${p.id}.webp`;
+const sceneAlt = (p) => SCENE_ALT[lang][p.id] || p.title;
+
 let index = 0;
 let puzzle = dataset[0];
 let asked = 0;
@@ -77,6 +107,15 @@ function renderMenu() {
     btn.type = "button";
     btn.className = "menu-item";
     btn.setAttribute("role", "listitem");
+    const img = document.createElement("img");
+    img.className = "menu-img";
+    img.src = sceneSrc(p);
+    img.alt = sceneAlt(p);
+    img.loading = "lazy";
+    img.width = 640;
+    img.height = 360;
+    const row = document.createElement("span");
+    row.className = "menu-row";
     const num = document.createElement("span");
     num.className = "menu-num";
     num.textContent = String(i + 1).padStart(2, "0");
@@ -87,7 +126,8 @@ function renderMenu() {
     diff.className = "menu-diff";
     diff.textContent = solvedIds.has(p.id) ? t().solvedMark : p.difficulty;
     if (solvedIds.has(p.id)) diff.classList.add("done");
-    btn.append(num, name, diff);
+    row.append(num, name, diff);
+    btn.append(img, row);
     btn.addEventListener("click", () => openGame(i));
     menu.append(btn);
   });
@@ -165,6 +205,9 @@ function start(i) {
   $("kicker").textContent = t().kicker(index + 1, dataset.length);
   $("title").textContent = puzzle.title;
   $("difficulty").textContent = puzzle.difficulty;
+  const scene = $("scene-img");
+  scene.src = sceneSrc(puzzle);
+  scene.alt = sceneAlt(puzzle);
   $("surface").textContent = puzzle.surface;
   $("bowl-card").classList.remove("solved");
   $("result").hidden = true;
