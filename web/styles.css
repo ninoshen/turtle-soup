@@ -320,3 +320,14 @@ input:focus { outline-color: var(--world-gold); }
 .ghost:hover { color: var(--world-gold); border-color: var(--world-gold); }
 #progress-bar { background: linear-gradient(90deg, oklch(.64 .08 78), var(--world-gold)); }
 .solved-banner { color: var(--world-gold); }
+
+/* --- English typography: Chinese letter-spacing looks broken on Latin text --- */
+html[lang="en"] .entry-title { font-size: 46px; letter-spacing: .01em; line-height: 1.15; }
+html[lang="en"] .entry-kicker { letter-spacing: .18em; }
+html[lang="en"] .entry-rules { letter-spacing: .08em; }
+html[lang="en"] .start-btn { letter-spacing: .04em; padding: 15px 38px; }
+html[lang="en"] .kicker { letter-spacing: .16em; }
+html[lang="en"] h1 { letter-spacing: .01em; font-size: 40px; }
+html[lang="en"] .surface { line-height: 1.6; }
+html[lang="en"] .bubble .who { letter-spacing: .08em; }
+html[lang="en"] .entry-sub { line-height: 1.65; }
