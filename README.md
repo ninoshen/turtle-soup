@@ -12,6 +12,11 @@ palette (deep green, ivory, gold) comes from RooRiva's design system.
 
 ## Play
 
+**Live demo: https://turtle-soup-p8ch.onrender.com**
+(free tier — first load may take ~30s to wake up)
+
+Or run it locally:
+
 ```bash
 node server.mjs
 # open http://localhost:8000
