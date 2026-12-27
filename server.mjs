@@ -23,6 +23,9 @@ const MIME = {
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
 };
 
 const VERDICTS = ["solved", "close", "yes", "no", "irrelevant", "unknown"];
@@ -147,7 +150,9 @@ const server = createServer(async (req, res) => {
     const file = normalize(join("web", path));
     if (!file.startsWith("web")) throw new Error("bad path");
     const content = await readFile(file);
-    res.writeHead(200, { "Content-Type": MIME[extname(file)] || "application/octet-stream" });
+    const headers = { "Content-Type": MIME[extname(file)] || "application/octet-stream" };
+    if (path.startsWith("/images/")) headers["Cache-Control"] = "public, max-age=604800";
+    res.writeHead(200, headers);
     res.end(content);
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" });
