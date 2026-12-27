@@ -17,7 +17,7 @@ node server.mjs
 # open http://localhost:8000
 ```
 
-No build step, no dependencies. 5 puzzles in each language.
+No build step, no dependencies. 10 puzzles in each language.
 
 ## The AI host
 

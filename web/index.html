@@ -2,67 +2,81 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>深夜海龟汤</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="深夜海龟汤 — 一个奇怪的故事，一碗藏着真相的汤。只能问是、不是、无关。">
+  <title>深夜海龟汤 · Midnight Turtle Soup</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <div class="scene" aria-hidden="true">
-    <div class="moon"></div>
-    <div class="lantern lantern-left"></div>
-    <div class="lantern lantern-right"></div>
-    <div class="steam steam-1"></div>
-    <div class="steam steam-2"></div>
-    <div class="steam steam-3"></div>
-  </div>
+  <div class="ambient" aria-hidden="true"><div class="moon"></div><div class="glow"></div></div>
 
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span id="brand">深夜食堂</span></div>
+    <button type="button" id="lang" class="lang-toggle">EN</button>
+  </header>
 
   <section id="entry" class="entry">
-    <div class="petal petal-1"></div><div class="petal petal-2"></div>
-    <div class="petal petal-3"></div><div class="petal petal-4"></div>
-    <p class="entry-kicker" id="entry-kicker">深夜食堂 · Midnight Diner</p>
+    <p class="entry-kicker" id="entry-kicker">MIDNIGHT DINER · 情境猜谜</p>
     <div class="entry-bowl" aria-hidden="true">
-      <div class="entry-steam s-a"></div><div class="entry-steam s-b"></div><div class="entry-steam s-c"></div>
-      <div class="entry-soup"></div>
+      <span class="steam s-a"></span><span class="steam s-b"></span><span class="steam s-c"></span>
+      <div class="bowl"><div class="soup-surface"></div></div>
+      <div class="saucer"></div>
     </div>
     <h1 class="entry-title" id="entry-title">海龟汤</h1>
     <p class="entry-sub" id="entry-sub">一个奇怪的故事，一碗藏着真相的汤。<br>你只能问「是 / 不是 / 无关」，把汤底捞出来。</p>
-    <button type="button" id="start" class="start-btn">推门进店</button>
+
+    <div class="menu-head">
+      <span id="menu-label">今晚的菜单</span><span class="menu-line"></span><span id="menu-count"></span>
+    </div>
+    <div id="menu" class="menu" role="list"></div>
+    <button type="button" id="random" class="random-btn">随便来一碗</button>
     <p class="entry-rules" id="entry-rules">提问 · 猜真相 · 添提示 · 揭晓汤底</p>
   </section>
 
   <main id="game" hidden>
-    <header>
-      <button type="button" id="lang" class="ghost lang-toggle">EN</button>
-      <p class="kicker" id="kicker">深夜食堂 · 第 <span id="round">1</span> 碗汤</p>
-      <h1 id="game-title">海龟汤</h1>
-      <p class="sub" id="sub">汤面已经端上桌。真相沉在汤底，你只能用「是 / 不是 / 无关」的问题把它捞出来。</p>
-    </header>
+    <div class="game-head">
+      <button type="button" id="back" class="text-btn">← 菜单</button>
+      <p class="kicker" id="kicker"></p>
+      <span class="head-spacer"></span>
+    </div>
 
-    <section class="bowl-card">
+    <section class="bowl-card" id="bowl-card">
       <div class="meta">
-        <span id="title"></span>
-        <span class="dot">·</span><span id="difficulty"></span>
-        <span class="dot">·</span><span id="count"></span>
+        <span id="title" class="meta-title"></span>
+        <span class="chip" id="difficulty"></span>
+        <span class="meta-count" id="count"></span>
       </div>
       <p id="surface" class="surface"></p>
       <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      <p class="progress-label" id="progress-label"></p>
     </section>
 
     <section class="chat-card">
-      <div id="log" class="log"></div>
+      <div id="log" class="log" aria-live="polite"></div>
+      <div id="chips" class="chips"></div>
       <form id="ask-form">
-        <input id="question" type="text" placeholder="向主持人提问……比如：她是怕电梯吗？" autocomplete="off" autofocus>
-        <button type="submit">问</button>
+        <input id="question" type="text" autocomplete="off" enterkeyhint="send">
+        <button type="submit" id="ask-btn">问</button>
       </form>
       <div class="actions">
         <button type="button" id="hint" class="ghost">添一勺提示</button>
-        <button type="button" id="reveal" class="ghost">揭晓汤底</button>
-        <button type="button" id="next" class="ghost">换一碗汤</button>
+        <button type="button" id="reveal" class="ghost danger">揭晓汤底</button>
+        <button type="button" id="next" class="ghost">换一碗</button>
       </div>
     </section>
 
-    <footer id="footer">主持人现在是规则引擎，问法太刁钻它会装死。下一步换 AI 主持人。</footer>
+    <section id="result" class="result" hidden>
+      <p class="result-kicker" id="result-kicker"></p>
+      <p class="result-truth" id="result-truth"></p>
+      <p class="result-stats" id="result-stats"></p>
+      <div class="result-actions">
+        <button type="button" id="result-next" class="primary-btn">下一碗</button>
+        <button type="button" id="result-menu" class="ghost">回菜单</button>
+        <button type="button" id="result-share" class="ghost">复制战绩</button>
+      </div>
+    </section>
+
+    <footer id="footer">深夜食堂 · 每晚营业 · 主持人只回答是、不是、无关</footer>
   </main>
   <script type="module" src="/app.js"></script>
 </body>
