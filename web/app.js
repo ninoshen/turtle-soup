@@ -231,20 +231,53 @@ function renderChips() {
   });
 }
 
-function openGame(i) {
-  $("entry").hidden = true;
-  $("game").hidden = false;
-  start(i);
+// Two pages, one file: home (#/) and story (#/soup/<id>).
+// Hash routing keeps back/forward and shareable story links working
+// on a static host with no server rewrites.
+let currentView = "home";
+
+function showView(view) {
+  currentView = view;
+  document.body.dataset.view = view;
+  $("entry").hidden = view !== "home";
+  $("game").hidden = view !== "story";
   window.scrollTo({ top: 0 });
-  $("question").focus({ preventScroll: true });
+}
+
+function openGame(i) {
+  const id = dataset[i].id;
+  if (location.hash !== `#/soup/${id}`) {
+    location.hash = `#/soup/${id}`; // hashchange renders the story page
+  } else {
+    showView("story");
+    start(i);
+  }
 }
 
 function openMenu() {
-  $("game").hidden = true;
-  $("entry").hidden = false;
-  renderMenu();
-  window.scrollTo({ top: 0 });
+  if (location.hash && location.hash !== "#/") {
+    location.hash = "#/";
+  } else {
+    showView("home");
+    renderMenu();
+  }
 }
+
+function route() {
+  const match = location.hash.match(/^#\/soup\/([\w-]+)$/);
+  if (match) {
+    const i = dataset.findIndex((p) => p.id === match[1]);
+    if (i >= 0) {
+      showView("story");
+      start(i);
+      return;
+    }
+  }
+  showView("home");
+  renderMenu();
+}
+
+window.addEventListener("hashchange", route);
 
 async function ask(question) {
   if (!question || finished) return;
@@ -313,8 +346,8 @@ $("reveal").addEventListener("click", () => {
   updateProgress();
 });
 
-$("next").addEventListener("click", () => start((index + 1) % dataset.length));
-$("result-next").addEventListener("click", () => start((index + 1) % dataset.length));
+$("next").addEventListener("click", () => openGame((index + 1) % dataset.length));
+$("result-next").addEventListener("click", () => openGame((index + 1) % dataset.length));
 $("result-menu").addEventListener("click", openMenu);
 $("back").addEventListener("click", openMenu);
 $("random").addEventListener("click", () => openGame(Math.floor(Math.random() * dataset.length)));
@@ -351,7 +384,7 @@ function applyStrings() {
 }
 
 $("lang").addEventListener("click", () => {
-  const inGame = !$("game").hidden;
+  const inGame = currentView === "story";
   lang = lang === "zh" ? "en" : "zh";
   dataset = lang === "en" ? PUZZLES_EN : PUZZLES;
   applyStrings();
@@ -359,3 +392,4 @@ $("lang").addEventListener("click", () => {
 });
 
 applyStrings();
+route();

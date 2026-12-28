@@ -272,3 +272,61 @@ html[lang="en"] .who { letter-spacing: .1em; }
 html[lang="en"] #ask-btn, html[lang="en"] .primary-btn { letter-spacing: .03em; text-indent: 0; }
 html[lang="en"] .result-kicker { letter-spacing: .2em; }
 html[lang="en"] footer { letter-spacing: .04em; }
+
+/* --- Paged, immersive layout (RooRiva night-garden language) ---
+   Home and story are separate pages (#/ and #/soup/<id>). Same palette:
+   deep green night, ivory, gold. Story page opens with a full-bleed
+   scene that melts into the card; home is a quiet hero over the menu. */
+body[data-view="home"] .entry { animation: page-in .55s ease both; }
+body[data-view="story"] main { animation: page-in .55s ease both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* home: hero breathes, menu cards feel like lit windows */
+.entry { padding-top: 48px; }
+.menu-item { overflow: hidden; padding: 0; flex-direction: column; align-items: stretch; gap: 0; }
+.menu-img {
+  width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block;
+  filter: saturate(.92) brightness(.94);
+  transition: transform .5s ease, filter .5s ease;
+}
+.menu-item:hover .menu-img { transform: scale(1.045); filter: saturate(1.02) brightness(1.02); }
+.menu-row { display: flex; align-items: baseline; gap: 12px; padding: 14px 16px 15px; }
+
+/* story: full-bleed scene header, story text on glass below */
+.bowl-card { padding: 0 0 22px; }
+.bowl-card .meta { padding: 20px 26px 0; }
+.scene { margin: 16px 0 0; position: relative; }
+.scene img {
+  width: 100%; height: min(46dvh, 420px); object-fit: cover; display: block;
+  filter: saturate(.95);
+}
+.scene::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 46%;
+  background: linear-gradient(180deg, transparent, oklch(.22 .034 166 / .88));
+  pointer-events: none;
+}
+.bowl-card .surface { padding: 4px 26px 0; margin-top: -34px; position: relative; z-index: 1; }
+.bowl-card .progress { margin: 0 26px; }
+.bowl-card .progress-label { padding: 0 26px; }
+
+/* chat: keep the ask bar within thumb reach on phones */
+@media (max-width: 560px) {
+  .scene img { height: 38dvh; }
+  .bowl-card .meta, .bowl-card .surface { padding-left: 18px; padding-right: 18px; }
+  .bowl-card .progress { margin: 0 18px; }
+  .bowl-card .progress-label { padding: 0 18px; }
+  #ask-form {
+    position: sticky; bottom: 12px; z-index: 3;
+    background: oklch(.20 .032 166 / .88); backdrop-filter: blur(12px);
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px;
+  }
+  #question { border: none; background: transparent; }
+  .log { max-height: 52dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-view] .entry, body[data-view] main { animation: none; }
+  .menu-img { transition: none; }
+}
