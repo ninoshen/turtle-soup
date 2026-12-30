@@ -1,6 +1,6 @@
 # AI 海龟汤 (Turtle Soup)
 
-![深夜海龟汤 — AI 主持人只回答是 / 不是 / 无关](docs/social-preview.png)
+![Turtle Soup — the AI host answers only yes / no / irrelevant](docs/social-preview-en.png)
 
 A lateral-thinking puzzle game （海龟汤）: the host tells a strange little
 story, the player may only ask questions that can be answered
