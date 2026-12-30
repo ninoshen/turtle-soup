@@ -1,59 +1,89 @@
-# AI 海龟汤 (Turtle Soup)
+# Turtle Soup (海龟汤)
 
-![Turtle Soup — the AI host answers only yes / no / irrelevant](docs/social-preview-en.png)
+A bilingual puzzle game with an AI host. You read a strange short story, ask yes/no questions, and work out what really happened.
 
-A lateral-thinking puzzle game （海龟汤）: the host tells a strange little
-story, the player may only ask questions that can be answered
-**yes / no / irrelevant**, and has to reconstruct the hidden truth.
-Bilingual （中文 / English), with an entry screen, hints, a progress bar,
-and a celebration when you fish out the truth.
+**[Play the live demo](https://turtle-soup-p8ch.onrender.com)** (free hosting, so the first load can take about 30 seconds)
 
-Built because a search box is boring. Inspired by the interactive games
-in Mira, the AI companion I helped build at RooRiva; the night-garden
-palette (deep green, ivory, gold) comes from RooRiva's design system.
+![Asking the AI host questions about a puzzle](docs/gameplay.jpg)
 
-## Play
+## Features
 
-**Live demo: https://turtle-soup-p8ch.onrender.com**
-(free tier — first load may take ~30s to wake up)
+- **AI host:** ask questions in your own words, in English or Chinese
+- **10 illustrated puzzles** in each language, from easy to hard
+- **Clue tracking** that shows how close you are to the full answer
+- **Always playable:** a built-in rule engine takes over if the AI is unavailable
 
-Or run it locally:
+![Puzzle menu](docs/home.jpg)
 
-```bash
-node server.mjs
-# open http://localhost:8000
+## How it works
+
+```mermaid
+flowchart LR
+    A[Player's question] --> B[Node.js server]
+    B --> C[LLM]
+    C --> D{Valid reply?}
+    D -- yes --> E[Verdict and clues]
+    D -- no, or the call failed --> F[Rule engine]
+    F --> E
 ```
 
-No build step, no dependencies. 10 puzzles in each language.
+1. The browser sends the question to `POST /api/judge`.
+2. The server adds the puzzle's hidden answer and judging rules, then asks the LLM for a JSON verdict: `solved`, `close`, `yes`, `no`, `irrelevant` or `unknown`.
+3. The server checks the reply. It rejects unknown verdicts and ignores clues that don't belong to the puzzle.
+4. If the call fails or the reply is invalid, a keyword-based rule engine answers instead.
 
-## The AI host
+The API key stays on the server and is never sent to the browser.
 
-With an API key, the host is an LLM judging any phrasing against the
-hidden truth under the contract in [JUDGE_RULES.md](JUDGE_RULES.md)
-(solved > close > yes/no/irrelevant > unknown; surface-story words are
-not discoveries; never leak the truth). Without a key it falls back to
-the unit-tested rule engine in `web/judge.js`, so the game always runs.
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Frontend | HTML, CSS and JavaScript |
+| Backend | Node.js, with no npm dependencies |
+| AI | Gemini, or any OpenAI-compatible API |
+| Tests | Node.js test runner |
+| Deployment | Docker, Render |
+
+## Run locally
+
+You need Node.js 24.
 
 ```bash
-LLM_API_KEY=... LLM_MODEL=gpt-4o-mini node server.mjs
-# any OpenAI-compatible endpoint: LLM_BASE_URL=https://.../v1
+git clone https://github.com/ninoshen/turtle-soup.git
+cd turtle-soup
+npm start
 ```
 
-See `.env.example`. `GET /api/health` reports which engine is live.
+Open http://localhost:8000. Without an API key, the game uses the rule engine.
 
-## Deploy
+To turn on the AI host:
 
 ```bash
-docker build -t turtle-soup .
-docker run -p 8000:8000 -e LLM_API_KEY=... turtle-soup
+LLM_API_KEY=your-key LLM_MODEL=gpt-4o-mini npm start
 ```
 
-Any host that runs a Node process or a container works (Fly.io,
-Railway, Render, a VPS). Set `LLM_API_KEY` in its environment and share
-the URL.
+See [.env.example](.env.example) for the Gemini settings.
 
 ## Tests
 
 ```bash
 npm test
 ```
+
+The tests cover the rule engine, the AI prompt and the reply validation. They also check that every puzzle can be solved.
+
+## Project structure
+
+```
+server.mjs        Web server, LLM calls and reply validation
+web/app.js        Game interface
+web/judge.js      Rule engine
+web/puzzles.js    Puzzles in both languages
+tests/            Unit tests
+```
+
+## Next steps
+
+- Make the AI's verdicts more consistent between similar questions
+- Keep puzzle answers on the server only
+- Add rate limiting to the API
